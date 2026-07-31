@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glungy! — Desktop Edition</title>
+<style>
+  :root {
+    --plum: #1A1030;
+    --slate: #2C2148;
+    --volt: #2FE8E0;
+    --cream: #FFF3E0;
+    --lilac: #8A7BC8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: var(--plum); color: var(--cream);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  canvas { display: block; image-rendering: auto; touch-action: none; }
+
+  /* Real buttons layered over the canvas: platform focus, Tab order and Enter/Space
+     activation for free. Positioned in canvas space by src/main.js. */
+  #ui { position: absolute; inset: 0; pointer-events: none; }
+  #ui button {
+    position: absolute; pointer-events: auto;
+    font: 600 16px/1 "Segoe UI", system-ui, Arial, sans-serif;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--cream); background: rgba(44, 33, 72, .92);
+    border: 2px solid #463A6E; border-radius: 10px;
+    padding: 12px 22px; cursor: pointer;
+    transition: background .12s ease, transform .12s ease, border-color .12s ease;
+    white-space: nowrap;
+  }
+  #ui button:hover:not(:disabled) { background: #3a2c60; border-color: var(--volt); transform: translateY(-1px); }
+  #ui button:active:not(:disabled) { transform: translateY(1px); }
+  #ui button:focus-visible {
+    outline: 3px solid var(--volt);
+    outline-offset: 3px;
+    border-color: var(--volt);
+    box-shadow: 0 0 18px rgba(47, 232, 224, .55);
+  }
+  #ui button[hidden] { display: none; }
+
+  #sr {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+
+  #rotate {
+    position: fixed; inset: 0; display: none; place-items: center; text-align: center;
+    background: var(--plum); padding: 8vw; z-index: 20; font-size: clamp(15px, 4vw, 22px);
+    line-height: 1.6;
+  }
+  #rotate b { color: var(--volt); }
+  /* Desktop Edition is built for a landscape desktop window; the mobile-first edition is a
+     separate build. Below this size we say so rather than rendering something unplayable. */
+  @media (max-width: 899px), (max-height: 519px) {
+    #rotate { display: grid; }
+  }
+
+  #boot { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; color: var(--lilac); }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" aria-label="Glungy! game board. Use left and right arrows to move the catcher and the down arrow to drop a glung into the bin."></canvas>
+    <div id="ui">
+      <button data-action="start"    hidden>Start Shift</button>
+      <button data-action="howto"    hidden>How to Play</button>
+      <button data-action="closeHow" hidden>Back</button>
+      <button data-action="resume"   hidden>Resume</button>
+      <button data-action="restart"  hidden>Restart</button>
+      <button data-action="title"    hidden>Title</button>
+      <button data-action="endless"  hidden>Continue Endless</button>
+      <button data-action="pause"    hidden>Pause</button>
+      <button data-action="mute"     hidden>Audio On</button>
+    </div>
+    <div id="boot">Loading the Glungworks…</div>
+  </div>
+
+  <div id="sr" role="status" aria-live="polite"></div>
+
+  <div id="rotate">
+    <p><b>Glungy! — Desktop Edition</b><br>
+    This edition is built for a landscape desktop window.<br>
+    Please widen your window to at least 900 × 520.</p>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

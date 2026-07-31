@@ -1,0 +1,78 @@
+{
+  "_comment": "Glungy! wave table. See design/gdd.md section 6. traversal = seconds for a glung to travel a lane from the far hopper to the catch line. spawnGap = seconds between spawns. hues = how many of the five glung colours are in play. rates = spawn probability for each special. Nothing here is duplicated in src/ - src/state/game.js reads this file and nothing else for wave parameters.",
+  "objectiveLabels": {
+    "glungs": "MAKE {n} GLUNGS",
+    "diagonal": "MAKE {n} DIAGONAL GLUNGS",
+    "big": "MAKE {n} BIG GLUNGS",
+    "catch": "CATCH {n} GLUNGS"
+  },
+  "objectiveHints": {
+    "glungs": "Any line of three or more clears.",
+    "diagonal": "Lines that run slantwise count double, too.",
+    "big": "Four or more in one line is a big glung.",
+    "catch": "Just keep catching - the bin can wait."
+  },
+  "waves": [
+    { "n": 1,  "hues": 3, "traversal": 3.20, "spawnGap": 1.70,
+      "objective": { "type": "glungs",   "target": 3 },
+      "rates": { "prism": 0.00, "charge": 0.00, "mend": 0.00, "chunk": 0.00 } },
+
+    { "n": 2,  "hues": 3, "traversal": 2.95, "spawnGap": 1.55,
+      "objective": { "type": "glungs",   "target": 5 },
+      "rates": { "prism": 0.06, "charge": 0.00, "mend": 0.00, "chunk": 0.00 } },
+
+    { "n": 3,  "hues": 4, "traversal": 2.75, "spawnGap": 1.45,
+      "objective": { "type": "diagonal", "target": 2 },
+      "rates": { "prism": 0.06, "charge": 0.07, "mend": 0.00, "chunk": 0.00 } },
+
+    { "n": 4,  "hues": 4, "traversal": 2.55, "spawnGap": 1.35,
+      "objective": { "type": "catch",    "target": 30 },
+      "rates": { "prism": 0.06, "charge": 0.07, "mend": 0.04, "chunk": 0.00 } },
+
+    { "n": 5,  "hues": 4, "traversal": 2.40, "spawnGap": 1.26,
+      "objective": { "type": "big",      "target": 2 },
+      "rates": { "prism": 0.06, "charge": 0.07, "mend": 0.04, "chunk": 0.04 } },
+
+    { "n": 6,  "hues": 5, "traversal": 2.25, "spawnGap": 1.18,
+      "objective": { "type": "glungs",   "target": 8 },
+      "rates": { "prism": 0.05, "charge": 0.07, "mend": 0.04, "chunk": 0.04 } },
+
+    { "n": 7,  "hues": 5, "traversal": 2.10, "spawnGap": 1.10,
+      "objective": { "type": "diagonal", "target": 3 },
+      "rates": { "prism": 0.05, "charge": 0.07, "mend": 0.04, "chunk": 0.06 } },
+
+    { "n": 8,  "hues": 5, "traversal": 1.95, "spawnGap": 1.02,
+      "objective": { "type": "catch",    "target": 45 },
+      "rates": { "prism": 0.05, "charge": 0.07, "mend": 0.04, "chunk": 0.06 } },
+
+    { "n": 9,  "hues": 5, "traversal": 1.80, "spawnGap": 0.95,
+      "objective": { "type": "big",      "target": 3 },
+      "rates": { "prism": 0.05, "charge": 0.07, "mend": 0.04, "chunk": 0.07 } },
+
+    { "n": 10, "hues": 5, "traversal": 1.65, "spawnGap": 0.88,
+      "objective": { "type": "glungs",   "target": 12 },
+      "rates": { "prism": 0.04, "charge": 0.07, "mend": 0.04, "chunk": 0.07 } },
+
+    { "n": 11, "hues": 5, "traversal": 1.50, "spawnGap": 0.82,
+      "objective": { "type": "diagonal", "target": 4 },
+      "rates": { "prism": 0.04, "charge": 0.07, "mend": 0.04, "chunk": 0.09 } },
+
+    { "n": 12, "hues": 5, "traversal": 1.35, "spawnGap": 0.76,
+      "objective": { "type": "big",      "target": 4 },
+      "rates": { "prism": 0.04, "charge": 0.07, "mend": 0.04, "chunk": 0.09 } }
+  ],
+  "endless": {
+    "fromWave": 13,
+    "hues": 5,
+    "traversalStep": -0.04,
+    "traversalFloor": 0.95,
+    "spawnGapStep": -0.02,
+    "spawnGapFloor": 0.55,
+    "objectiveCycle": ["glungs", "diagonal", "big", "catch"],
+    "objectiveBase": { "glungs": 12, "diagonal": 4, "big": 4, "catch": 45 },
+    "targetGrowth": 1,
+    "targetGrowthEveryWaves": 2,
+    "rates": { "prism": 0.04, "charge": 0.07, "mend": 0.04, "chunk": 0.09 }
+  },
+  "victoryWave": 12
+}

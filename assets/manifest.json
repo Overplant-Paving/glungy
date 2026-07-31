@@ -1,0 +1,431 @@
+{
+  "game": "glungy-desktop",
+  "title": "Glungy!",
+  "edition": "Desktop Edition",
+  "engine": "html5-canvas",
+  "design_space": "1536x864",
+  "style": {
+    "art_style": "clean_hd",
+    "bible": "design/style-bible.md",
+    "summary": "Clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. A friendly industrial sorting machine built from dark plum-and-slate plating with warm brushed-metal edges, running glossy jelly-cube creatures called glungs down a conveyor. The glungs are the only saturated things on screen: fat rounded translucent cubes that glow softly from inside, each with one wet specular highlight in its upper-left quadrant and one crisp matte geometric core glyph floating inside it. Everything is lit by a single key light from the upper left at roughly 35 degrees. No black cartoon outlines anywhere; no baked cast shadows; no isometric tilt on any object. Palette: #FF4D6D Ruby Glung, #FF9A2E Tangerine Glung, #3ED47C Limeade Glung, #4D9BFF Cobalt Glung, #B06CFF Grape Glung, #2FE8E0 Volt Cyan, #1A1030 Deep Plum, with derived tones #2C2148 Machine Slate, #463A6E Slate Rim, #FFF3E0 Cream Light, #8A7BC8 Dusk Lilac, #FF3FB0 Alarm Magenta, #FFD166 Mend Gold. Palette law: the five glung hues are reserved - no machine part, socket, rail, chevron, icon, plaque, FX or backdrop uses a glung hue as its dominant colour. Zero readable text, letters, numbers, labels, watermarks, borders, grid lines or UI chrome in any generated image.",
+    "anchor_job": "glung-core-set",
+    "anchor_image": "assets/glungs/sheet-transparent.png"
+  },
+  "conventions": {
+    "text_in_art": "Prohibited in every job (style-bible s10). Every string in the shipped game - the Glungy! wordmark, the DESKTOP EDITION marker, score, wave numbers, objective copy, tutorial captions and button labels - is drawn at runtime as canvas text by src/render/text.js.",
+    "palette_law": "style-bible s3: the five glung hues #FF4D6D #FF9A2E #3ED47C #4D9BFF #B06CFF are reserved for tokens. Every non-token job brief states this exclusion explicitly so machinery, icons, FX and backdrops stay in plum/slate/cyan/magenta/gold.",
+    "anchoring": "style-bible s7 declares the genre reading of quality-bar s2's feet-anchor item. Glungs, badges, sockets, FX and icons are centre-anchored: alpha bbox within +/-2 px of the cell centre, no size change between related states. The Glungmitt is anchored to the centre of its bottom contact edge, which must not move more than 2 px across the idle, catch and drop sheets.",
+    "pack_slicing": "Multi-item packs are single grid sheets. The renderer derives rows, cols, cell size and every item's crop from the job's pipeline-meta.json frames[] - never hardcoded. Cells are numbered row-major starting at 1, matching frame_labels order.",
+    "frame_pngs": "Codex also writes per-frame PNGs, raw-sheet.png and raw-sheet-clean.png. Frame PNGs are inspected at the validation gate but deliberately excluded from expect because the stem varies by job; sheet-transparent.png + pipeline-meta.json are the contract.",
+    "map_mode_rationale": "playfield-rig and title-scene are baked_scene_mode rather than the grid_mode that forge-vocabulary s4 routes board grids to. The playable structures - a 5x5 bin whose contents change every drop, and five 1-D depth lanes - are runtime state, not art. A generated grid image could not represent changing bin contents and would violate the map skill's foundation-only law, so both jobs are strictly non-playable backdrops with collision_model none, which is exactly what baked_scene_mode is for. All bin and lane geometry comes from src/tuning.js constants; no game rule anywhere reads a sprite or image bounding box."
+  },
+  "jobs": [
+    {
+      "id": "glung-core-set",
+      "kind": "sprite",
+      "priority": 1,
+      "consumer": "src/render/glungs.js - grid cells 1-5 are the five reserved glung hues with their accessibility core glyphs, cell 6 is the Prism wild glung, cell 7 the inert Chunk glung, cell 8 the Charge badge, cell 9 the Mend badge; glungs drawn cell-centred at 60x60 in the bin, 30-60 on the conveyor, 44 on the tray, 40 in the NEXT queue, badges at 26x26; all crops sliced from pipeline-meta.json",
+      "spec": {
+        "asset_type": "prop",
+        "action": "single",
+        "view": "topdown",
+        "sheet": "3x3",
+        "bundle": "single_asset",
+        "art_style": "clean_hd",
+        "strategy_class": "compact_prop"
+      },
+      "brief": "Use $generate2dsprite to create a 3x3 sheet of nine separate small game tokens for an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Straight-on flat-facing view, dead-on from the front, no isometric tilt, no perspective, no vanishing point. Every token is an individual object centred in its own cell with clear margin, and must not touch its cell edges. Single key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt.\n\nCells 1 to 5 are five glungs: fat rounded translucent jelly cubes, like large soft gummy sweets with generously rounded corners and slightly bulging faces. All five are exactly the same size and exactly the same cube shape, differing only in hue. Each glung is glossy and wet-looking, glowing faintly from within, with one soft specular highlight in its upper-left quadrant, a faint inner glow in its own hue radiating from its centre, and a thin rim 25 percent darker than its body colour where the light falls away. Floating inside the jelly at the centre of each glung is one crisp flat matte shape in a much lighter tint of that glung's own hue, clearly legible through the translucent body:\ncell 1: glung in warm red #FF4D6D, core shape is a solid filled circle;\ncell 2: glung in warm orange #FF9A2E, core shape is an upward-pointing triangle;\ncell 3: glung in fresh green #3ED47C, core shape is a four-point diamond;\ncell 4: glung in bright blue #4D9BFF, core shape is a square;\ncell 5: glung in violet purple #B06CFF, core shape is a five-point star.\nThese five core shapes are pure geometry only. They must not resemble letters, numbers, words or any written character.\n\nCell 6 is the Prism glung: the exact same jelly cube silhouette and size as the others, but its body is a soft iridescent sweep running through all five of those hues in order, and its core shape is three stacked chevrons.\n\nCell 7 is the Chunk glung: the same jelly cube silhouette and size, but it is dull, matte and lifeless instead of glossy - a clouded grey-lilac #8A7BC8 body with no inner glow and only a very weak highlight, its surface crazed with fine pale cracks, and its core shape is a jagged fissure. It must read instantly as the dead, inert one.\n\nCells 8 and 9 are two small badges, both clearly smaller than the glungs, each a shallow faceted glass emblem meant to be laid on top of a glung:\ncell 8: a charge badge, a compact faceted emblem shaped like a lightning bolt, glowing bright cyan #2FE8E0 with a crisp energetic silhouette;\ncell 9: a mend badge, a compact faceted rosette emblem with soft rounded petal lobes, glowing warm gold #FFD166.\n\nAbsolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. This sheet defines the whole game's material language and palette, so keep the jelly rendering, gloss level and lighting identical across cells 1 to 6, and keep every one of the seven cube tokens at an identical size.",
+      "output_dir": "assets/glungs",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 2,
+      "thread_id": "019fb6e7-34ff-72e0-91e0-258c71775be5",
+      "notes": "Style anchor. Accepted on attempt 2 (attempt 1 never generated art - it was killed by the director over the PYTHONPATH/PIL environment fault; see journal). Metadata: rows=3 cols=3 cell_size=128, align=center, shared_scale=true, 9/9 frames, edge_touch empty. The six PLAYABLE cubes (cells 1-6: five hues + Prism) are all identically 104x108, so no hue is visually privileged; the inert Chunk (cell 7) is 101x99 (8% shorter, invisible once the renderer normalises per cell rather than per bbox) and the two badges are correctly much smaller at 54x80 and 77x80. Max centre offset 1.0 px against the +/-2 px centre-anchoring law in style-bible s7. Codex self-corrected a real chroma-key failure mid-run: the first extraction keyed the Grape glung's violet body away entirely (7.9% opaque vs 63% for its siblings), and it recovered by re-extracting from a border flood-fill instead of a colour key. Fringe verified at the true render scale rather than at authoring resolution: across all nine cells at every draw size in style-bible s6 (60/44/40/30 px glungs, 26 px badges) the worst cell yields 1 isolated residue pixel (Prism at 30 px). A faint lilac rim survives on the two badges at authoring resolution but they never draw above 26 px, where it measures zero. Silhouette verified at 60 px and 30 px composited over the real #1A1030/#2C2148 bin colours in .forge/qa/glung-core-set-scale-check.png - all five core glyphs legible at both sizes, Chunk reads instantly as the dead one, badges read as overlays.",
+      "reference_images": []
+    },
+    {
+      "id": "catcher-idle",
+      "kind": "sprite",
+      "priority": 2,
+      "consumer": "src/render/catcher.js - resting loop of the Glungmitt, 6 fps ping-pong, drawn 148x72 anchored to the centre of its bottom contact edge on the catch line",
+      "spec": {
+        "asset_type": "prop",
+        "action": "idle",
+        "view": "3/4",
+        "sheet": "2x2",
+        "bundle": "single_asset",
+        "art_style": "clean_hd"
+      },
+      "brief": "Use $generate2dsprite to create a 2x2 four-frame idle loop for the Glungmitt, the player-controlled catcher machine in an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Three-quarter view seen from behind and slightly above, as the player sees it standing at the end of a conveyor looking away from the camera.\n\nThe Glungmitt is a chunky friendly machine catcher: a wide rounded scoop tray made of dark plum-slate plating #2C2148 with warm brushed-metal edges and a lit Volt Cyan #2FE8E0 seam running along its front lip, mounted on a stubby twin-piston carriage beneath it. Its open tray mouth faces the camera. Rounded, bolted, generously filleted, cheerful heavy industry - nothing sharp or threatening. The tray is completely EMPTY in every frame: no jelly cubes, no tokens, no cargo of any kind inside it, because the game draws the caught glungs on top of it at runtime.\n\nThe idle is a slow calm breathing hover across four frames: the tray rises and settles by a couple of pixels, the twin pistons compress and extend very slightly, and the cyan lip seam brightens and dims gently. Nothing else moves. The machine's bottom contact edge - the flat underside of the carriage where it meets the floor - must stay at exactly the same height in all four frames so it does not bob against the catch line. The overall body size must not change between frames.\n\nSingle key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. This asset is wider than it is tall, roughly 2:1.",
+      "output_dir": "assets/catcher/idle",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "animation.gif",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 1,
+      "thread_id": "019fb6ef-7d9d-73e1-9f41-ca1e493ea9d4",
+      "notes": "Accepted attempt 1. Metadata: rows=2 cols=2 cell_size=128, align=bottom (the sprite skill chose bottom alignment, which is exactly the contact-edge anchoring style-bible s7 requires for the mitt), shared_scale=true, 4/4 frames, edge_touch empty, zero magenta residue at true render scale. CONTACT-EDGE DRIFT IS 0 px across all four frames (bottom of alpha bbox is y=118 in every frame) against the <=2 px law; horizontal centre drift 0.5 px; body size spread 3.7% w / 3.4% h. Silhouette verified at true 104 px scale over #1A1030 in .forge/qa/catcher-idle-scale-check.png. TWO DELIBERATE DEVIATIONS ACCEPTED: (1) the art's aspect is 1.20-1.27:1, not the 2.06:1 my pre-art size-table guess assumed - the size table was corrected to the art rather than the art squashed to the table, so the mitt now draws from its 128 px cell at 128x128 design px, putting the body at ~104x84 with its contact edge 118/128 down the cell. (2) Codex framed it three-quarter from the front-left rather than from behind; this is better for the game than what I briefed, because the player can see into the tray and therefore see the caught glungs sitting in it.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "catcher-catch",
+      "kind": "sprite",
+      "priority": 2,
+      "consumer": "src/render/catcher.js - one-shot 18 fps catch reaction played when a glung lands on the tray, same 148x72 draw and bottom-edge anchor as the idle",
+      "spec": {
+        "asset_type": "prop",
+        "action": "hurt",
+        "view": "3/4",
+        "sheet": "2x2",
+        "bundle": "single_asset",
+        "art_style": "clean_hd"
+      },
+      "brief": "Use $generate2dsprite to create a 2x2 four-frame one-shot catch reaction for the Glungmitt, the player-controlled catcher machine in an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Three-quarter view seen from behind and slightly above, exactly matching the attached idle reference.\n\nThe Glungmitt is a chunky friendly machine catcher: a wide rounded scoop tray made of dark plum-slate plating #2C2148 with warm brushed-metal edges and a lit Volt Cyan #2FE8E0 seam running along its front lip, mounted on a stubby twin-piston carriage beneath it. Its open tray mouth faces the camera. Rounded, bolted, generously filleted, cheerful heavy industry - nothing sharp or threatening. The tray is completely EMPTY in every frame: no jelly cubes, no tokens, no cargo of any kind inside it, because the game draws the caught glungs on top of it at runtime.\n\nThe catch reaction is a compress-and-recover across four frames: frame 1 the tray takes the impact and squashes down, its pistons fully compressed and its cyan lip seam flaring bright; frame 2 the deepest compression with the tray walls bowing outward; frame 3 the pistons spring back past neutral and the tray flexes slightly upward; frame 4 settles back to the neutral resting pose. This is a machine absorbing a soft heavy impact from above.\n\nThe tray stays completely EMPTY in all four frames - draw no jelly cube, token or cargo landing in it, because the game draws the caught glung on top at runtime. The machine's bottom contact edge must stay at exactly the same height in all four frames, and the overall body size must match the attached idle sheet within a few percent - do not draw the machine smaller to fit motion in. Add no wide impact burst, no dust cloud, no spark spray and no shockwave ring; those are separate effect assets.\n\nSingle key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt. Two reference images are attached: match the art style of both exactly, and treat the Glungmitt idle sheet as the identity source - this is the same machine in a new action, so preserve its exact proportions, plating, piston carriage, tray shape and cyan lip seam. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. This asset is wider than it is tall, roughly 2:1.",
+      "output_dir": "assets/catcher/catch",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "animation.gif",
+        "prompt-used.txt"
+      ],
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png",
+        "assets/catcher/idle/sheet-transparent.png"
+      ],
+      "status": "accepted",
+      "attempts": 1,
+      "thread_id": "019fb6fd-340c-7a62-8b84-5c90fe037333",
+      "notes": "Accepted attempt 1. Metadata: rows=2 cols=2 cell_size=128, align=bottom, shared_scale=true, 4/4 frames, edge_touch empty, 0 magenta residue at true render scale. ANCHORING IS EXACT: the contact edge sits at y=118 in all four frames AND in all four frames of the accepted idle sheet - 0 px drift within the sheet and 0 px across sheets, against the <=2 px law in style-bible s7, so the mitt cannot bob against the catch line when the animation switches. BODY SIZE MATCHES IDLE TO 0.2% (105.5 px avg vs 105.8 px), far inside the 10-15% shrink-rejection band in quality-bar s3 axis 4 - no wide impact FX was baked in, which is the usual cause of that failure. The 20.3% HEIGHT spread across frames (63-79 px) is the intended squash-and-recover, not drift: width spread is only 4.6% and the contact edge never moves. Identity preserved from the idle reference - same plum-slate body, brass fittings, cyan lip seam, piston carriage - and the tray is empty in every frame, as required, since the game draws caught glungs on top at runtime."
+    },
+    {
+      "id": "catcher-drop",
+      "kind": "sprite",
+      "priority": 2,
+      "consumer": "src/render/catcher.js - one-shot 18 fps release played when the player drops a glung into the bin, same 148x72 draw and bottom-edge anchor as the idle",
+      "spec": {
+        "asset_type": "prop",
+        "action": "attack",
+        "view": "3/4",
+        "sheet": "2x2",
+        "bundle": "single_asset",
+        "art_style": "clean_hd"
+      },
+      "brief": "Use $generate2dsprite to create a 2x2 four-frame one-shot release action for the Glungmitt, the player-controlled catcher machine in an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Three-quarter view seen from behind and slightly above, exactly matching the attached idle reference.\n\nThe Glungmitt is a chunky friendly machine catcher: a wide rounded scoop tray made of dark plum-slate plating #2C2148 with warm brushed-metal edges and a lit Volt Cyan #2FE8E0 seam running along its front lip, mounted on a stubby twin-piston carriage beneath it. Its open tray mouth faces the camera. Rounded, bolted, generously filleted, cheerful heavy industry - nothing sharp or threatening. The tray is completely EMPTY in every frame: no jelly cubes, no tokens, no cargo of any kind inside it, because the game draws the caught glungs on top of it at runtime.\n\nThe release action is a hatch-open-and-close across four frames: frame 1 the neutral resting pose with the cyan lip seam pulsing bright; frame 2 the floor of the tray splits down the middle and the two halves swing open downward, revealing an empty dark drop throat; frame 3 the halves are fully open at their widest and the throat glows cyan from below; frame 4 the halves snap most of the way shut again. This is a hopper dumping its load out of the bottom.\n\nThe tray stays completely EMPTY in all four frames - draw no jelly cube, token or cargo falling out of it, because the game draws the released glung at runtime. The machine's bottom contact edge must stay at exactly the same height in all four frames, and the overall body size must match the attached idle sheet within a few percent. Add no wide burst, no falling debris and no long light trail; those are separate effect assets.\n\nSingle key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt. Two reference images are attached: match the art style of both exactly, and treat the Glungmitt idle sheet as the identity source - this is the same machine in a new action, so preserve its exact proportions, plating, piston carriage, tray shape and cyan lip seam. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. This asset is wider than it is tall, roughly 2:1.",
+      "output_dir": "assets/catcher/drop",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "animation.gif",
+        "prompt-used.txt"
+      ],
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png",
+        "assets/catcher/idle/sheet-transparent.png"
+      ],
+      "status": "accepted",
+      "attempts": 1,
+      "thread_id": "019fb701-6c2c-7ac0-95b9-1573c4466a37",
+      "notes": "Accepted attempt 1. Metadata: rows=2 cols=2 cell_size=128, align=bottom, shared_scale=true, 4/4 frames, edge_touch empty, 0 magenta residue at true render scale. Contact edge at y=118 in all four frames, identical to both the idle and catch sheets - 0 px drift within and across all THREE mitt sheets, so the machine never twitches against the catch line when the renderer switches animation. Body width 103.8 px avg vs idle 105.8 px = 1.9% difference, far inside the 10-15% band. The action reads exactly as briefed: the tray floor splits down the middle, the halves swing open to reveal a cyan-lit drop throat, then snap shut. Tray empty in every frame and no falling debris or light trail baked in - the released glung and its FX are drawn at runtime."
+    },
+    {
+      "id": "bin-socket-pack",
+      "kind": "sprite",
+      "priority": 2,
+      "consumer": "src/render/bin.js - cell 1 empty bin socket drawn 64x64 for all 25 cells into the cached static layer, cell 2 base tray segment along the bin floor, cell 3 danger rim bracket along the bin's top row, cell 4 drop-target chevron drawn 40x24 above the active column",
+      "spec": {
+        "asset_type": "prop",
+        "action": "single",
+        "view": "topdown",
+        "sheet": "2x2",
+        "bundle": "single_asset",
+        "art_style": "clean_hd",
+        "strategy_class": "compact_prop"
+      },
+      "brief": "Use $generate2dsprite to create a 2x2 sheet of four separate machine parts for the collection bin of an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Straight-on flat-facing view, dead-on from the front, no isometric tilt, no perspective. Every part is an individual object centred in its own cell with clear margin and must not touch its cell edges. Single key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt.\n\nCell 1 is an empty bin socket: a square recessed slot in dark plum-slate plating #2C2148, roughly square with softly rounded corners, its interior sunk into shadow, its upper and left inner edges catching a thin warm brushed-metal highlight #463A6E and its outer border a clean raised bevel. It must read as an empty pocket waiting to be filled, and its centre must stay open, flat and uncluttered.\n\nCell 2 is a base tray segment: a short wide horizontal slab of the same plum-slate plating that forms the floor of the bin, with a bolted lip along its front edge, a shallow drainage groove, and a faint Volt Cyan #2FE8E0 light seam glowing along its underside. Wider than it is tall.\n\nCell 3 is a danger rim bracket: a short wide horizontal warning bracket of the same plating, with a chunky angled hazard chevron moulded into its face and a hot Alarm Magenta #FF3FB0 light bar glowing along its lower edge. It must read as an alarm strip. Wider than it is tall.\n\nCell 4 is a drop-target chevron: a bold downward-pointing double chevron marker made of two nested arrowheads, glowing bright Volt Cyan #2FE8E0 with a soft bloom and a crisp edge, floating free with no plate or frame behind it. Wider than it is tall.\n\nDo not use red, orange, green, blue or purple as the dominant colour of any of these four parts - those hues are reserved for the game's tokens. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new.",
+      "output_dir": "assets/bin",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 2,
+      "thread_id": "019fb6ef-8494-7c52-b077-030f9ebe7389",
+      "notes": "Accepted on attempt 2 after one resume fix. Attempt 1 was rejected for a magenta/violet halo on cell 4 (the drop chevron) left by the #FF00FF matte bleeding into its soft cyan bloom - 6 residue px at the true 40 px draw size, none adjacent to a same-hue body. The resume applied a soft-matte despill and the halo is now completely gone: 0 residue px at true render scale, verified in .forge/qa/bin-cell4-chevron-after.png. Cells 1-3 were explicitly excluded from the fix and are unchanged. Metadata uses the NESTED shape - sheet.{rows:2,cols:2,cell_width:627,cell_height:627} with frames[].{index,name,file,alpha_bbox} - rather than the top-level rows/cols/cell_size the other packs emit; both src/assets.js and .forge/check.py read either shape, so slicing stays fully data-derived. Sheet 1254x1254, 4/4 frames, edge_touch false. Silhouette verified at true 64 px over #1A1030 in .forge/qa/bin-socket-pack-scale-check.png: the socket interior is dark and genuinely open so a 60 px glung sits in it with clear separation, the base tray reads as a floor lip, the danger rim reads instantly as an alarm strip, and the chevron is a clean bright cyan marker.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "lane-deco-pack",
+      "kind": "sprite",
+      "priority": 2,
+      "consumer": "src/render/machine.js - cell 1 lane tread chevron tiled down each of the 5 conveyor lanes and scrolled toward the player with per-instance depth scale 22-44 px wide, cell 2 lane rail segment tiled along each lane divider 10-20 px wide, cell 3 catch-line bar drawn 340x16 across the near end of the chute, cell 4 lane spotlight pool drawn 68x68 under the catcher's current lane",
+      "spec": {
+        "asset_type": "prop",
+        "action": "single",
+        "view": "topdown",
+        "sheet": "2x2",
+        "bundle": "single_asset",
+        "art_style": "clean_hd",
+        "strategy_class": "compact_prop"
+      },
+      "brief": "Use $generate2dsprite to create a 2x2 sheet of four separate conveyor parts for an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Straight-on flat-facing view, dead-on from the front, no isometric tilt, no perspective. Every part is an individual object centred in its own cell with clear margin and must not touch its cell edges. Single key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt.\n\nCell 1 is a lane tread chevron: a single broad downward-pointing arrowhead moulded from dark plum-slate plating #2C2148, with a warm brushed-metal top bevel and a Volt Cyan #2FE8E0 light strip glowing along its leading edge. It is one tread plate of a moving belt, seen face-on. Wider than it is tall.\n\nCell 2 is a lane rail segment: a short vertical divider rail of the same plating, capped top and bottom, with a continuous thin Volt Cyan #2FE8E0 light pipe running up its centre and small bolt heads at each end. Clearly taller than it is wide.\n\nCell 3 is a catch-line bar: a long slim horizontal bar of the same plating with a bright Volt Cyan #2FE8E0 light bar glowing along its full length and a soft cyan bloom spilling above and below it, with small bolted end caps. Very wide and very short, roughly 20:1.\n\nCell 4 is a lane spotlight pool: a soft radial pool of Volt Cyan #2FE8E0 light with a bright centre falling off smoothly to fully transparent at its edge, with a faint concentric ring partway out. Roughly square and radially symmetric, no plate or hardware behind it.\n\nDo not use red, orange, green, blue or purple as the dominant colour of any of these four parts - those hues are reserved for the game's tokens. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new.",
+      "output_dir": "assets/lanes",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 2,
+      "thread_id": "019fb6ef-8a3b-7f32-a3bc-ea608ec53c85",
+      "notes": "Accepted on attempt 2 after one resume fix. Both attempt-1 defects are resolved and measurable: cell 4 (lane spotlight) went from 108x48 with edge_touch=true and a hard-edged solid cyan ball, to 62x64 - roughly square, clear margin on all sides, edge_touch=false - and now reads as the soft radial pool falling off to full transparency that a lane highlight needs; cell 3 (catch-line bar) went from 108x15 (about 7:1) to 108x5 (about 21.6:1), matching the ~20:1 the brief asked for, so drawing it 340 px wide gives a ~16 px tall bar with no horizontal stretch and no smeared end caps. Cells 1 and 2 were explicitly excluded from the fix and are unchanged. Metadata rows=2 cols=2 cell_size=128, 4/4 frames, edge_touch empty on EVERY frame, 0 magenta residue at true render scale. Note shared_scale=false here, which is correct and deliberate for this pack: its four parts are intentionally different sizes and shapes (wide chevron, tall rail, very wide thin bar, square glow), unlike the glung pack where a shared scale is what keeps the hues interchangeable.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "playfield-rig",
+      "kind": "map",
+      "priority": 2,
+      "consumer": "src/render/machine.js - full-bleed 1536x864 static backdrop drawn as render layer 1 behind every gameplay element",
+      "spec": {
+        "map_mode": "baked_scene_mode",
+        "visual_model": "baked_raster",
+        "runtime_object_model": "none",
+        "collision_model": "none",
+        "engine_target": "raw_canvas",
+        "size": "1536x864",
+        "art_style": "clean_hd",
+        "perspective": "one-point perspective, vanishing point on the vertical centre line above the chute"
+      },
+      "brief": "Use $generate2dmap to create a single baked 1536x864 background plate for the playfield of an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. This is a non-playable backdrop only: every game object is drawn on top of it at runtime, so it must be an empty stage.\n\nThe scene is the inside of a cheerful heavy-industry sorting machine, viewed head-on in one-point perspective with the vanishing point on the vertical centre line, high up. Composition from top to bottom:\n\nUpper third: a wide machine hopper mouth set into the far wall, high and small, from which sorted goods would emerge - a rounded plum-slate #2C2148 archway with warm brushed-metal #463A6E edges, bolted flanges and a soft Volt Cyan #2FE8E0 glow spilling out of its dark opening. Behind and around it, dim machine-room wall plating fading into Deep Plum #1A1030 darkness, with a few soft distant cyan work lights.\n\nMiddle: a wide empty chute running from the hopper mouth down toward the viewer, narrow at the top and twice as wide at the bottom, forming a clean symmetrical trapezoid. Its floor is plain dark plating with a subtle sheen and NOTHING on it - no belt treads, no lane dividers, no arrows, no markings, no cargo - because all of that is drawn at runtime. Its left and right side walls are angled guard panels with bolted ribs and a thin cyan light pipe running down each one.\n\nLower half: the machine's front deck, and set into it a large empty rectangular well - the collection bin - occupying the centre. The well is a plain sunken recess of dark plating with a strong bevelled frame, deep interior shadow, and bolted corner brackets. Its interior must be completely EMPTY and uniform: no grid, no cells, no sockets, no dividers, no contents whatsoever. To the left and right of the well, flat empty machine plating panels with soft cyan seams, kept visually quiet because game readouts are drawn over them.\n\nOverall the image is dark, warm and readable, lit by a single key light from the upper left at roughly 35 degrees, with a gentle vignette pulling the eye to the centre. Do not use red, orange, green, blue or purple as a dominant colour anywhere - those hues are reserved for the game's tokens; distant light blooms may tint faintly at low saturation. Do not draw any characters, creatures, robots, tokens, jelly cubes, crates, tools, gauges, dials, screens or props. Do not draw any grid lines or cell divisions inside the well. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new.",
+      "output_dir": "assets/scenes/playfield",
+      "expect": [
+        "playfield-rig.png",
+        "playfield-rig.prompt.txt"
+      ],
+      "status": "accepted",
+      "attempts": 2,
+      "thread_id": "019fb6fa-7dda-72c1-b8a7-84deea20eace",
+      "notes": "Accepted on attempt 2 after one resume fix. Attempt 1 was rejected for geometry only (its well was a 1320x350 letterbox, unusable for a square 5x5 bin, and its chute was ~240 px deep against the 322 needed) - my own brief was at fault for describing the scene without pinning geometry, so the resume supplied exact pixel coordinates. Attempt 2 obeys them: MEASURED off the plate, the chute's bottom edge spans x 614..929 at y 378 against the specified 608..928 (within 6 px), and the well's inner opening runs y 484..791. src/tuning.js LAYOUT was then pinned to those measurements rather than the reverse - bin cell 60, bin 300x300 at x 618..918 / y 490..790, sitting inside the well opening with 6 px top and 1 px bottom margin, and CHUTE_HALF_NEAR 150 so the chute's near width exactly equals the bin width. The boot assertion now reports a max lane-to-column error of 0.000 px, so lane i lands dead over column i. Exactly 1536x864, fully opaque, mean luma 24.2 / std 22.7. Foundation-only law verified by eye: the chute floor is plain with no treads, lanes, arrows or markings, and the well interior is completely empty with no grid, cells or sockets - which is what lets one plate serve a bin whose contents change every drop. Side panels are dark and quiet as requested, so HUD text reads over them. Zero text anywhere; no reserved glung hue used as a dominant colour.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "pop-fx",
+      "kind": "sprite",
+      "priority": 3,
+      "consumer": "src/render/fx.js - one-shot 20 fps burst spawned per cleared glung, drawn 120x120 centred on the cleared cell and tinted at runtime to that glung's hue",
+      "spec": {
+        "asset_type": "impact",
+        "action": "impact",
+        "view": "side",
+        "sheet": "2x2",
+        "bundle": "single_asset",
+        "art_style": "clean_hd"
+      },
+      "brief": "Use $generate2dsprite to create a 2x2 four-frame one-shot burst effect for an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Straight-on view, radially symmetric, centred in each cell.\n\nThis is a fat jelly cube bursting apart into goo. Frame 1: a tight bright core flash with a ring of thick glossy droplets just beginning to separate outward. Frame 2: the burst at full size - a wide splatter of chunky wet blobs and ribbons flung outward in all directions, with a bright soft core still glowing. Frame 3: the blobs are further out, thinner, stretching into teardrops, the core dimmed to a faint glow. Frame 4: a sparse ring of small fading droplets, nearly transparent, with no core left.\n\nRender the whole effect in neutral white and pale cream #FFF3E0 with soft grey-lilac shading only, because the game tints it to the cleared token's colour at runtime. It must be visually substantial: at full size in frame 2 the splatter should cover a large share of its cell, comparable in visual weight to the object it depicts bursting - a faint wispy effect is a failure. Keep every droplet fully inside its cell with clear margin. Start bright and end nearly transparent so it can be additively blended and cut cleanly.\n\nSingle key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image.",
+      "output_dir": "assets/fx/pop",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "animation.gif",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 2,
+      "thread_id": "019fb704-ec7b-7493-9b02-8e3499736221",
+      "notes": "Accepted on attempt 2 after one resume fix. Attempt 1 was rejected because the whole burst was rendered in saturated pink/magenta, which breaks the asset's actual job: src/render/fx.js tints this sheet at runtime to the hue of the glung that was cleared, so a pink source turns a green clear into muddy brown-pink. It is now a genuinely neutral white/grey stencil (verified R==G==B across every pixel), which is exactly what a tint stencil should be, and magenta residue went from 12 px to 0 at true render scale. The second defect is also fixed: frame 4 went from 2.56% to 6.78% coverage at the true 120 px draw size, so the burst now fades out visibly instead of disappearing. Full ink curve 12.3 / 38.4 / 16.3 / 6.8 - a clean rise and decay with no blank frame. CONTAINER NOTE: making it fully colourless caused Codex to emit the sheet and frames in PNG mode LA (greyscale + alpha) rather than RGBA, which failed quality-bar s3 axis 5 on the letter of the rule though its alpha channel was genuine. I normalised the container to RGBA with PIL and PROVED THE CONVERSION LOSSLESS - luminance preserved into R, G and B, alpha bit-identical - so not a single pixel of generated art changed. This is a container format change of the same class as renaming a file, not art creation; no art was drawn with code.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "cascade-fx",
+      "kind": "sprite",
+      "priority": 3,
+      "consumer": "src/render/fx.js - one-shot 18 fps shockwave spawned on every cascade step of 2 or higher and on every multi-line clear, drawn 190x190 centred on the bin",
+      "spec": {
+        "asset_type": "fx",
+        "action": "explode",
+        "view": "side",
+        "sheet": "2x3",
+        "bundle": "single_asset",
+        "art_style": "clean_hd"
+      },
+      "brief": "Use $generate2dsprite to create a 2x3 six-frame one-shot shockwave effect for an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Straight-on view, radially symmetric, centred in each cell.\n\nThis is a celebratory energy ring announcing a chain reaction. Frame 1: a small bright cyan #2FE8E0 core with a thin ring just forming around it. Frame 2: the ring expands, crisp and bright, with a soft cyan bloom and a scatter of small sparks riding its leading edge. Frame 3: the ring is wide and at its brightest, with a second fainter inner ring chasing it and cream-white #FFF3E0 highlights along the top. Frame 4: the rings are wider, thinner and beginning to break into arcs, sparks trailing behind. Frame 5: mostly broken arcs and drifting sparks, dimming. Frame 6: a faint ghost of the outermost ring, nearly transparent.\n\nRender it in Volt Cyan #2FE8E0 and cream white #FFF3E0 only. Do not use red, orange, green, blue or purple as a dominant colour - those hues are reserved for the game's tokens. Keep the widest ring fully inside its cell with clear margin - it must not touch the cell edges. Start bright and end nearly transparent so it can be additively blended and cut cleanly.\n\nSingle key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image.",
+      "output_dir": "assets/fx/cascade",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "animation.gif",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 2,
+      "thread_id": "019fb706-2c73-7dc0-ab88-4ae784d9beea",
+      "notes": "Accepted on attempt 2 after one resume fix. Attempt 1 was rejected because the animation's tail was effectively blank - ink coverage ran 1.6/8.5/20.8/2.9/1.0/0.06 percent, so frames 4-6 (half the runtime at 18 fps) played as empty screen and the shockwave read as popping and vanishing. The fix holds the ring visible while it expands and dims: coverage is now 1.6/8.5/20.8/15.3/11.9/14.3. Frame 6's coverage looks high at first glance but a PER-FRAME ALPHA MEASUREMENT shows it is exactly the intended wide faint ghost, not a bright frame - mean alpha of its lit pixels is 60.6 and its PEAK alpha is only 65 of 255, against 221 peak-255 at frame 3. So the curve is bright core -> bright peak -> dimming -> wide near-transparent ghost, which both stays readable and still ends transparent enough to additively blend and cut cleanly. (Recording the method because coverage alone was misleading here and nearly caused a wrong second rejection.) Cyan and cream only, radially symmetric, centre offset <=1 px, edge_touch empty, 0 magenta residue, 6/6 frames on a 2x3 grid.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "fumble-fx",
+      "kind": "sprite",
+      "priority": 3,
+      "consumer": "src/render/fx.js - one-shot 16 fps splat spawned at the catch line when a glung is missed, drawn 130x130 in the fumbled lane",
+      "spec": {
+        "asset_type": "impact",
+        "action": "impact",
+        "view": "side",
+        "sheet": "2x2",
+        "bundle": "single_asset",
+        "art_style": "clean_hd"
+      },
+      "brief": "Use $generate2dsprite to create a 2x2 four-frame one-shot failure splat effect for an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Straight-on view, centred in each cell.\n\nThis is a dropped jelly cube smacking into the floor and going nowhere. Frame 1: a hard flattened impact smear with a sharp Alarm Magenta #FF3FB0 flash at its centre and a low spray of thick droplets kicked sideways and slightly upward. Frame 2: the splat at its widest - a broad flattened puddle with a ragged crown of stubby blobs around its rim, magenta glow at the core, a few droplets still airborne. Frame 3: the crown collapses back down, the puddle slumps and dulls, the magenta glow fades toward grey-lilac. Frame 4: a thin dull residue of the puddle, nearly transparent, no glow.\n\nRender it in Alarm Magenta #FF3FB0 and Dusk Lilac #8A7BC8 with cream #FFF3E0 highlights only. Do not use red, orange, green, blue or purple as a dominant colour - those hues are reserved for the game's tokens. It must read instantly as a heavy failed landing, not a celebration. Keep everything fully inside its cell with clear margin. Start bright and end nearly transparent.\n\nSingle key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image.",
+      "output_dir": "assets/fx/fumble",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "animation.gif",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 1,
+      "thread_id": "019fb70b-4319-7e01-803a-411fd4a16aed",
+      "notes": "Accepted attempt 1. Metadata: rows=2 cols=2 cell_size=128, align=bottom (correct for a splat that sits on a surface), 4/4 frames, edge_touch empty. Ink coverage at the true 130 px draw size is substantial across the WHOLE animation - 11.5 / 12.9 / 10.5 / 6.7 percent - so no frame is a blank gap. Motion is exactly the brief: constant 87 px width (0.0% spread) with height collapsing 48 -> 46 -> 27 -> 18 as the puddle slumps, which is why the centre-offset column reads 34.5 px - that is the splat settling downward under align=bottom, not identity drift. Rendered in Alarm Magenta #FF3FB0 and Dusk Lilac with cream highlights, so it reads instantly as a failed heavy landing rather than a celebration. THE FRINGE CHECK'S 3 FLAGGED PIXELS ARE A KNOWN FALSE POSITIVE CLASS: this asset is deliberately magenta, so 960 of its 1514 edge pixels are legitimately that hue and the neighbour test cannot classify 3 of them; the same situation as the Grape glung in the anchor. Verified by eye - no matte residue, no fringe against the plum background.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "ui-icon-pack",
+      "kind": "sprite",
+      "priority": 3,
+      "consumer": "src/render/hud.js - cell 1 lit fumble light and cell 2 spent fumble light (three of them in the right panel), cell 3 score badge, cell 4 wave badge, cell 5 hot-streak flame, cell 6 audio-on, cell 7 audio-off, cell 8 pause, cell 9 restart; all drawn 36x36 (fumble lights 40x40)",
+      "spec": {
+        "asset_type": "prop",
+        "action": "single",
+        "view": "topdown",
+        "sheet": "3x3",
+        "bundle": "single_asset",
+        "art_style": "clean_hd",
+        "strategy_class": "compact_prop"
+      },
+      "brief": "Use $generate2dsprite to create a 3x3 sheet of nine separate interface icons for an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Straight-on flat-facing view, dead-on from the front, no isometric tilt, no perspective. Every icon is an individual object centred in its own cell with clear margin and must not touch its cell edges. All nine share one visual language: a small chunky machined emblem in dark plum-slate plating #2C2148 with warm brushed-metal #463A6E bevels and a glowing inset. All nine are the same overall size. Single key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt.\n\ncell 1: a lit indicator lamp - a round bezelled machine lamp with its glass glowing bright Volt Cyan #2FE8E0 and a soft bloom around it;\ncell 2: the same lamp burnt out - identical bezel and glass, but dark, dull grey-lilac #8A7BC8, no glow, with a faint cold reflection only;\ncell 3: a small stack of three chunky coins or counters seen face-on, cream #FFF3E0 with warm gold #FFD166 edges;\ncell 4: a small radiating burst emblem - a plump central dot with short tapering rays all around it, cream #FFF3E0 with a cyan #2FE8E0 core;\ncell 5: a simple bold flame shape with a smooth teardrop silhouette, warm gold #FFD166 with a cream #FFF3E0 hot centre;\ncell 6: a speaker cone pointing right with two curved sound arcs beside it, cream #FFF3E0 with a cyan #2FE8E0 glow behind the arcs;\ncell 7: the same speaker cone with the arcs replaced by a bold diagonal slash across it, dull grey-lilac #8A7BC8, no glow;\ncell 8: two thick upright rounded bars side by side, cream #FFF3E0 on a plum-slate plate;\ncell 9: a circular arrow looping most of the way around with a clean arrowhead, cream #FFF3E0 with a cyan #2FE8E0 glow.\nEvery one of these is a pictogram of an object or a simple shape. None of them may resemble a letter, digit, or any written character.\n\nDo not use red, orange, green or purple as the dominant colour of any icon, and do not use blue as the dominant colour of any icon - those hues are reserved for the game's tokens; cyan and gold are the accent colours here. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new.",
+      "output_dir": "assets/ui/icons",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 1,
+      "thread_id": "019fb712-5686-7dd0-ba13-2dc5ce067b28",
+      "notes": "Accepted attempt 1. Metadata rows=3 cols=3 cell_size=128, align=center, shared_scale=true, 9/9 frames, edge_touch empty, 0 magenta residue at the true 36 px draw size. All nine icons match the brief and share one visual language (plum-slate plate, brushed bevel, glowing inset): lit lamp, spent lamp, coin stack, radiating wave burst, flame, speaker-with-arcs, speaker-with-slash, pause bars, circular restart arrow. Legibility verified at TRUE 36 px over #1A1030 in .forge/qa/ui-icons-36px.png - the most important pair, the lit vs spent fumble lamps, is instantly distinguishable at that size, which is the whole point since those three lamps are the player's life counter. Every icon is a pictogram or simple shape; none resembles a letter or digit. PALETTE-LAW NOTE: cell 2 (the spent lamp) has a muted violet glass. This is the dead-lamp reading of Machine Slate rather than a use of the reserved Grape hue - it is dull, unlit and 36 px in a HUD panel, and is not confusable with a 56 px glossy Grape glung carrying a star glyph on the board. Recorded rather than waved through silently.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "objective-icon-pack",
+      "kind": "sprite",
+      "priority": 3,
+      "consumer": "src/render/hud.js objective card and src/render/screens.js wave banner - cell 1 'make N glungs', cell 2 'make N diagonal glungs', cell 3 'make N big glungs', cell 4 'catch N glungs'; drawn 44x44",
+      "spec": {
+        "asset_type": "prop",
+        "action": "single",
+        "view": "topdown",
+        "sheet": "2x2",
+        "bundle": "single_asset",
+        "art_style": "clean_hd",
+        "strategy_class": "compact_prop"
+      },
+      "brief": "Use $generate2dsprite to create a 2x2 sheet of four separate objective emblems for an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Straight-on flat-facing view, dead-on from the front, no isometric tilt, no perspective. Every emblem is an individual object centred in its own cell with clear margin and must not touch its cell edges. All four share one visual language: a chunky machined emblem plate in dark plum-slate plating #2C2148 with warm brushed-metal #463A6E bevels and a glowing cream #FFF3E0 motif inset into it. All four are the same overall size. Single key light from the upper left at roughly 35 degrees. No black cartoon outline anywhere, no baked cast shadow, no isometric tilt.\n\ncell 1: three plump rounded squares in a straight horizontal row, evenly spaced, glowing cream with a cyan #2FE8E0 rim - the motif for a straight match;\ncell 2: three plump rounded squares stepping diagonally from lower left to upper right, evenly spaced, glowing cream with a cyan rim - the motif for a diagonal match;\ncell 3: four plump rounded squares in a straight horizontal row with the outermost two slightly larger and a small radiating sparkle above the row, glowing cream with a warm gold #FFD166 rim - the motif for a long match;\ncell 4: a wide open scoop or basket shape seen from the front with one plump rounded square arcing down into its mouth on a short dotted trajectory, glowing cream with a cyan rim - the motif for catching.\n\nThe rounded squares in these motifs are plain featureless shapes - they must not have faces, glyphs, cores or any marking inside them, and they must not resemble letters, digits or written characters. Do not use red, orange, green, blue or purple as the dominant colour of any emblem - those hues are reserved for the game's tokens. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new.",
+      "output_dir": "assets/ui/objectives",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 1,
+      "thread_id": "019fb713-bac0-7773-9c47-441b4fce295f",
+      "notes": "Accepted attempt 1. Metadata rows=2 cols=2 cell_size=128, align=center, shared_scale=true, 4/4 frames, edge_touch empty, 0 magenta residue at the true 44 px draw size. All four objective emblems read correctly and share one language (octagonal plum-slate plate, brushed bevel, glowing inset motif): cell 1 three rounded squares in a straight row (any glung), cell 2 three stepping diagonally from lower-left to upper-right (diagonal glung), cell 3 four in a row with a sparkle above and a warm gold rim marking it as the premium objective (big glung), cell 4 a scoop with a square arcing into its mouth (catch). The rounded squares in the motifs are plain and featureless as required - no faces, glyphs or cores that could be mistaken for actual glungs - and none of the four resembles a letter or digit. No reserved glung hue is used as a dominant colour.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "modal-plaque",
+      "kind": "sprite",
+      "priority": 3,
+      "consumer": "src/render/screens.js - the single panel behind the how-to-play, pause, shift-over and machine-mastered overlays, drawn 900x520 centred with all text and buttons rendered over it at runtime",
+      "spec": {
+        "asset_type": "prop",
+        "action": "single",
+        "view": "topdown",
+        "bundle": "single_asset",
+        "art_style": "clean_hd",
+        "canvas": "1440x832",
+        "aspect": "45:26",
+        "strategy_class": "tall_or_large_object - generated one-by-one, never batched in a square pack"
+      },
+      "brief": "Use $generate2dsprite to create one single large interface plaque for an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. Straight-on flat-facing view, dead-on from the front, no isometric tilt, no perspective. One object only, centred, with clear margin on all sides. Landscape orientation, roughly 45:26.\n\nThe plaque is a heavy machined access panel: a broad rounded-rectangle plate of dark plum-slate plating #2C2148, with a thick warm brushed-metal #463A6E bevelled rim catching the light along its top and left edges, four chunky bolt heads set into its corners, and a thin Volt Cyan #2FE8E0 light seam tracing just inside the rim and fading out along the bottom. At the top centre of the rim sits a small moulded hanger lug; at the bottom centre a small moulded vent grille. A very soft cyan glow spills outward from behind the plate.\n\nThe critical requirement: the entire central face of the plate must be COMPLETELY FLAT, EMPTY and UNIFORM - a plain smooth dark surface with at most an extremely subtle even sheen. No text, no panels, no screens, no readouts, no buttons, no dials, no rivets, no seams, no grid, no engraving, no decoration and no logo anywhere in the middle 90 percent of the plate. All decoration lives strictly in the outer rim. Every word and control in the game is drawn over this empty face at runtime, so anything in the middle makes the asset unusable.\n\nDo not use red, orange, green, blue or purple as a dominant colour - those hues are reserved for the game's tokens. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new.",
+      "output_dir": "assets/ui/plaque",
+      "expect": [
+        "sheet-transparent.png",
+        "pipeline-meta.json",
+        "prompt-used.txt"
+      ],
+      "status": "accepted",
+      "attempts": 1,
+      "thread_id": "019fb716-be3a-70d1-984f-fa4ec93595e7",
+      "notes": "Accepted attempt 1. Sheet 1651x953, aspect 1.732 against the 900x520 draw box (1.731) - within 0.1%, so it draws with no distortion. Fully opaque face with real transparency outside the plate silhouette. THE CRITICAL PROPERTY IS VERIFIED NUMERICALLY, not just by eye: across the central 1156x572 region where every overlay's text and buttons are drawn, per-channel standard deviation is only 1.75/3.88/2.85 and the mean local gradient is 0.424 (99th percentile 1.333). That is a genuinely flat, uniform, empty surface - there is no panel, screen, readout, engraving or decoration anywhere in the middle to fight the runtime text, which is the one defect that would have made this asset unusable. All decoration is confined to the rim exactly as briefed: brushed-metal bevel catching light from the upper left, four chunky corner bolts, a Volt Cyan light seam tracing inside the rim, a hanger lug at top centre and a vent grille at bottom centre. Zero text in the art; no reserved glung hue dominant.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    },
+    {
+      "id": "title-scene",
+      "kind": "map",
+      "priority": 3,
+      "consumer": "src/render/screens.js - full-bleed 1536x864 backdrop for the title screen, with the Glungy! wordmark, DESKTOP EDITION marker, menu buttons and best score drawn over it at runtime",
+      "spec": {
+        "map_mode": "baked_scene_mode",
+        "visual_model": "baked_raster",
+        "runtime_object_model": "none",
+        "collision_model": "none",
+        "engine_target": "raw_canvas",
+        "size": "1536x864",
+        "art_style": "clean_hd",
+        "perspective": "flat pictorial, shallow depth, no in-world horizon"
+      },
+      "brief": "Use $generate2dmap to create a single baked 1536x864 title-screen background plate for an arcade tile-matching puzzle game, in clean hand-painted HD 2D game asset style, crisp silhouettes, smooth surfaces, low texture noise, controlled accent lighting - do not make pixel art. This is a non-playable backdrop only - the game's logo, menu and score are drawn over it at runtime.\n\nThe scene is a wide look across a cheerful heavy-industry sorting factory at night. Deep Plum #1A1030 darkness overall, with plum-slate #2C2148 machinery and warm brushed-metal #463A6E edges, lit by a single key light from the upper left at roughly 35 degrees plus soft Volt Cyan #2FE8E0 work lights.\n\nComposition is critical and must be obeyed exactly: all detail is pushed to the LEFT and RIGHT thirds of the image, and the ENTIRE CENTRE THIRD - a full-height vertical band down the middle of the picture - must be quiet, dark, smooth and almost empty, holding nothing but soft gradient darkness and a faint cyan haze, because the logo and menu are drawn there.\n\nIn the left third: tall bolted machine columns and pipework receding into shadow, a rounded hopper mouth glowing softly cyan, and a scatter of fat glossy translucent jelly cubes tumbling through the air, drawn small and soft-focus, catching rim light. In the right third: a mirrored arrangement of angled guard panels, a gantry rail, more cyan light pipes, and a few more tumbling jelly cubes. The jelly cubes may glow in faint desaturated warm and cool tints, but must be small, soft, out of focus and never the focus of the image - do not use saturated red, orange, green, blue or purple anywhere at full strength, since those hues are reserved for the game's tokens.\n\nAlong the bottom edge, a dark foreground lip of machine decking in near-silhouette. A gentle vignette all around. Do not draw any characters, robots, creatures, faces, gauges, dials, screens, signs or props. Absolutely no readable text, letters, numbers, words, labels, watermarks, borders, grid lines or UI chrome anywhere in the image. A reference image is attached. Match the art style of the attached reference exactly: preserve its palette family, its glossy hand-painted material rendering, its key-light direction from the upper left at roughly 35 degrees, and its complete absence of black cartoon outlines. The reference is a style anchor only - the subject of this job is new.",
+      "output_dir": "assets/scenes/title",
+      "expect": [
+        "title-scene.png",
+        "title-scene.prompt.txt"
+      ],
+      "status": "accepted",
+      "attempts": 1,
+      "thread_id": "019fb717-12e8-7980-9fcd-371fb69b6b23",
+      "notes": "Accepted attempt 1. Exactly 1536x864, fully opaque, mean luma 44.9 / std 34.8. THE COMPOSITION BRIEF WAS OBEYED PRECISELY, which is what makes this usable rather than merely pretty: a 16px-block local-detail sweep gives 7.86 for the left third and 7.89 for the right third, but only 0.68 for the CENTRE third - more than ten times quieter - and the exact box where the wordmark, DESKTOP EDITION marker and menu buttons are drawn (x 30-70%, y 150-560) measures 0.58 detail at mean luma 32.1, so cream #FFF3E0 text lands at roughly 8:1 contrast over near-flat darkness. Left third: bolted machine columns, pipework and a cyan-lit hopper bowl. Right third: mirrored gantry, guard panels and cyan light pipes. Tumbling jelly cubes are present but small, soft-focus and desaturated as required, so they never compete with the logo and never read as playable glungs. Dark foreground deck lip along the bottom, gentle vignette. No characters, faces, gauges, screens or props; zero text anywhere; no reserved glung hue at full saturation.",
+      "reference_images": [
+        "assets/glungs/sheet-transparent.png"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "job": "bin-socket-pack",
+  "asset_type": "prop",
+  "action": "single",
+  "art_style": "clean_hd",
+  "reference": "assets/glungs/sheet-transparent.png",
+  "sheet": {
+    "rows": 2,
+    "cols": 2,
+    "width": 1254,
+    "height": 1254,
+    "cell_width": 627,
+    "cell_height": 627,
+    "background": "transparent"
+  },
+  "frames": [
+    {
+      "index": 1,
+      "name": "empty-socket",
+      "file": "frame-01-empty-socket.png",
+      "alpha_bbox": [121, 112, 505, 514]
+    },
+    {
+      "index": 2,
+      "name": "base-tray",
+      "file": "frame-02-base-tray.png",
+      "alpha_bbox": [94, 252, 533, 375]
+    },
+    {
+      "index": 3,
+      "name": "danger-rim",
+      "file": "frame-03-danger-rim.png",
+      "alpha_bbox": [94, 229, 533, 398]
+    },
+    {
+      "index": 4,
+      "name": "drop-chevron",
+      "file": "frame-04-drop-chevron.png",
+      "alpha_bbox": [151, 160, 474, 465]
+    }
+  ],
+  "source": {
+    "creative_art": "built-in image generation",
+    "extraction": "flat #FF00FF chroma removal; frame 4 soft unmatte and cyan despill",
+    "layout": "deterministic split, containment scaling, and centered assembly"
+  },
+  "qc": {
+    "rgba_alpha": true,
+    "frame_count": 4,
+    "edge_touch": false,
+    "readable_text_detected": false,
+    "visible_grid_or_border": false,
+    "black_cartoon_outline": false,
+    "baked_cast_shadow": false,
+    "isometric_tilt": false,
+    "animated": false,
+    "frame_4_soft_alpha": true,
+    "frame_4_magenta_or_violet_falloff_pixels": 0,
+    "frame_4_preview_size_checked": 40
+  }
+}

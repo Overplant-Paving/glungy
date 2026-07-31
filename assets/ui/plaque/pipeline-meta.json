@@ -1,0 +1,51 @@
+{
+  "job": "modal-plaque",
+  "asset_type": "prop",
+  "action": "single",
+  "art_style": "clean_hd",
+  "bundle": "single_asset",
+  "sheet": {
+    "rows": 1,
+    "cols": 1,
+    "width": 1651,
+    "height": 953,
+    "orientation": "landscape",
+    "aspect_ratio": 1.7324
+  },
+  "source": {
+    "generator": "built-in image generation",
+    "reference": "assets/glungs/sheet-transparent.png",
+    "background": "#FF00FF"
+  },
+  "processing": {
+    "method": "generate2dsprite chroma cleanup",
+    "transparent": true,
+    "component_mode": "all",
+    "alignment": "center"
+  },
+  "qc": {
+    "edge_touch": false,
+    "alpha_bounds": {
+      "x": 96,
+      "y": 58,
+      "width": 1456,
+      "height": 834
+    },
+    "clear_margin": {
+      "left": 96,
+      "top": 58,
+      "right": 99,
+      "bottom": 61
+    },
+    "single_subject": true,
+    "front_facing": true,
+    "readable_text": false,
+    "black_cartoon_outline": false,
+    "central_face_runtime_clear": true
+  },
+  "files": [
+    "sheet-transparent.png",
+    "pipeline-meta.json",
+    "prompt-used.txt"
+  ]
+}
